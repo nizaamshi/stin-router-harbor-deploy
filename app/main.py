@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import gzip
 import json
 import os
 import secrets
@@ -60,7 +61,10 @@ def _valid_stream_ticket(t):
         return _stream_tickets.get(t, 0) > time.time()
 
 async def _load_bootstrap():
-    """Return bootstrap config from BOOTSTRAP_CONFIG (base64) or BOOTSTRAP_URL."""
+    """Return bootstrap config from BOOTSTRAP_CONFIG (base64), BOOTSTRAP_CONFIG_GZ (gzipped base64) or BOOTSTRAP_URL."""
+    if settings.bootstrap_gz:
+        raw = gzip.decompress(base64.b64decode(settings.bootstrap_gz))
+        return json.loads(raw.decode())
     if settings.bootstrap:
         return json.loads(base64.b64decode(settings.bootstrap).decode())
     if settings.bootstrap_url:
@@ -239,11 +243,12 @@ async def _ensure_bootstrapped():
             return
         _boot_attempted = True
         _bootstrap_status["url_set"] = bool(settings.bootstrap_url)
-        _bootstrap_status["b64_set"] = bool(settings.bootstrap)
+        _bootstrap_status["b64_set"] = bool(settings.bootstrap or settings.bootstrap_gz)
+        _bootstrap_status["gz_set"] = bool(settings.bootstrap_gz)
         if store.providers:
             _bootstrap_status["result"] = "skipped_db_not_empty"
             return
-        if not (settings.bootstrap_url or settings.bootstrap):
+        if not (settings.bootstrap_url or settings.bootstrap or settings.bootstrap_gz):
             _bootstrap_status["result"] = "disabled"
             return
         try:

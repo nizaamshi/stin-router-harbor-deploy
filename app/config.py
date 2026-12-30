@@ -152,6 +152,8 @@ class Settings:
 
         # --- misc ---
         self.bootstrap = os.getenv("BOOTSTRAP_CONFIG", "").strip()
+        # Gzipped base64 JSON bootstrap, for hosts with smaller env limits.
+        self.bootstrap_gz = os.getenv("BOOTSTRAP_CONFIG_GZ", "").strip()
         # Optional URL to a JSON config restored on boot when the DB is empty
         # (survives ephemeral filesystems without a paid disk).
         self.bootstrap_url = os.getenv("BOOTSTRAP_URL", "").strip()
