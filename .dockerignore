@@ -1,0 +1,14 @@
+.git
+.github
+.gitlab-ci.yml
+.venv
+venv
+__pycache__
+*.pyc
+data
+tests
+.env
+*.db
+.pytest_cache
+htmlcov
+.coverage
